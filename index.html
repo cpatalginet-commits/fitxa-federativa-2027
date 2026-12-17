@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fitxa federativa 2027 - CPA Alginet</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent2: #115e59;
+      --border: #dbe2ea;
+      --danger: #b91c1c;
+      --ok: #047857;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #eef7f6 0%, var(--bg) 160px);
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .wrap { max-width: 860px; margin: 28px auto; padding: 0 16px 40px; }
+    header { margin-bottom: 20px; }
+    .topbar { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 6px; font-size: 28px; color: #134e4a; letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); max-width: 700px; }
+    .lang {
+      display: inline-flex;
+      border: 1px solid #b9d7d3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .lang button {
+      border: 0;
+      border-right: 1px solid #d7e7e5;
+      background: #fff;
+      color: #355b58;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lang button:last-child { border-right: 0; }
+    .lang button.active { background: #0f766e; color: #fff; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 16px; color: #134e4a; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    .req { color: var(--danger); }
+    input[type="text"], input[type="tel"], input[type="email"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cfd8e3;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus {
+      outline: none;
+      border-color: #5eead4;
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .uploads { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .upload {
+      border: 1px dashed #9fb3c8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+    .upload input[type="file"] { width: 100%; font-size: 13px; color: #374151; }
+    .preview {
+      margin-top: 10px;
+      min-height: 150px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #94a3b8;
+      font-size: 13px;
+      text-align: center;
+      padding: 6px;
+    }
+    .preview img { width: 100%; height: 180px; object-fit: contain; display: block; background: #f8fafc; }
+    .actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button.primary {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent2); }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary {
+      appearance: none;
+      background: #fff; color: #374151; border: 1px solid #cfd8e3; font-weight: 600;
+      padding: 13px 22px; border-radius: 9px; font-size: 15px; font-family: inherit; cursor: pointer;
+    }
+    .status { margin-top: 14px; font-size: 14px; min-height: 22px; color: var(--muted); }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--ok); font-weight: 600; }
+    .note {
+      margin-top: 10px;
+      padding: 14px 16px;
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #285e61;
+    }
+    .note strong { color: #134e4a; }
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid #cbd5e1; border-top-color: #0f766e;
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      vertical-align: -3px; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) {
+      .row, .uploads { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+      .topbar { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="topbar">
+        <div>
+          <div class="badge">CPA Alginet · Temporada 2027</div>
+          <h1 id="t_title">Fitxa federativa 2027</h1>
+          <p class="sub" id="t_sub">Ompli les dades i puja les dues cares del DNI de la patinadora/patinador. Quan envies el formulari, rebrem el PDF ja formatat automàticament.</p>
+        </div>
+        <div class="lang" aria-label="Idioma / Idioma">
+          <button type="button" id="btnVa" class="active">Valencià</button>
+          <button type="button" id="btnEs">Castellano</button>
+        </div>
+      </div>
+    </header>
+
+    <form id="fitxaForm" class="card" novalidate>
+      <h2 id="t_section1">Dades de la patinadora / patinador</h2>
+      <div class="field">
+        <label for="skaterName"><span id="t_skater">Nom complet de la patinadora/patinador</span> <span class="req">*</span></label>
+        <input id="skaterName" name="skaterName" type="text" required placeholder="Ex: Maria Garcia López" autocomplete="name" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="parentName"><span id="t_parent">Nom del pare/mare/tutor</span> <span class="req">*</span></label>
+          <input id="parentName" name="parentName" type="text" required placeholder="Nom i cognoms" />
+        </div>
+        <div class="field">
+          <label for="phone"><span id="t_phone">Telèfon de contacte</span> <span class="req">*</span></label>
+          <input id="phone" name="phone" type="tel" required placeholder="600 000 000" autocomplete="tel" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="email"><span id="t_email">Correu electrònic</span> <span class="req">*</span></label>
+        <input id="email" name="email" type="email" required placeholder="nom@exemple.com" autocomplete="email" />
+      </div>
+
+      <h2 style="margin-top:22px;" id="t_section2">DNI de la patinadora/patinador (dues cares)</h2>
+      <p class="hint" style="margin-top:-6px; margin-bottom:12px;" id="t_hint">Fes la foto amb bona llum, sense ombres i amb el DNI sencer dins del marc.</p>
+      <div class="uploads">
+        <div class="upload">
+          <label for="dniFront"><span id="t_front">Anvers (davant)</span> <span class="req">*</span></label>
+          <input id="dniFront" type="file" accept="image/*" capture="environment" required />
+          <div class="preview" id="previewFront">Cap imatge seleccionada</div>
+        </div>
+        <div class="upload">
+          <label for="dniBack"><span id="t_back">Revers (darrere)</span> <span class="req">*</span></label>
+          <input id="dniBack" type="file" accept="image/*" capture="environment" required />
+          <div class="preview" id="previewBack">Cap imatge seleccionada</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="submitBtn" type="submit" class="primary">Enviar fitxa</button>
+        <button id="resetBtn" type="button" class="secondary">Netejar</button>
+      </div>
+      <div id="status" class="status" aria-live="polite"></div>
+    </form>
+
+    <div class="note">
+      <strong id="t_priv_title">Privacitat:</strong> <span id="t_priv">les dades s'envien de manera segura al registre del club i s'utilitzen únicament per tramitar la fitxa federativa. No cal iniciar sessió.</span>
+    </div>
+  </div>
+
+  <script>
+    // URL del Web App d'Apps Script (desplegat com "Qualsevol persona", executa com a "Jo")
+    var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyC41R5B36S0xMrqZzR6VtOEE6velqQS9DlxVkbzBByKD0kV3CrvOyt8hcT3uEDQd403A/exec";
+
+    var LANG = 'va';
+    var I18N = {
+      va: {
+        title: 'Fitxa federativa 2027',
+        sub: 'Ompli les dades i puja les dues cares del DNI de la patinadora/patinador. Quan envies el formulari, rebrem el PDF ja formatat automàticament.',
+        section1: 'Dades de la patinadora / patinador',
+        skater: 'Nom complet de la patinadora/patinador',
+        parent: 'Nom del pare/mare/tutor',
+        phone: 'Telèfon de contacte',
+        email: 'Correu electrònic',
+        section2: 'DNI de la patinadora/patinador (dues cares)',
+        hint: 'Fes la foto amb bona llum, sense ombres i amb el DNI sencer dins del marc.',
+        front: 'Anvers (davant)',
+        back: 'Revers (darrere)',
+        noImage: 'Cap imatge seleccionada',
+        submit: 'Enviar fitxa',
+        clear: 'Netejar',
+        privTitle: 'Privacitat:',
+        priv: "les dades s'envien de manera segura al registre del club i s'utilitzen únicament per tramitar la fitxa federativa. No cal iniciar sessió.",
+        missing: 'Falten camps: ',
+        invalidEmail: 'El correu electrònic no sembla vàlid.',
+        processing: 'Processant imatge...',
+        sending: 'Enviant la fitxa i generant el PDF... (pot tardar uns segons)',
+        sent: "Fitxa enviada correctament. El PDF s'ha generat: ",
+        sendError: 'Hi ha hagut un error en enviar la fitxa.',
+        connError: "No s'ha pogut enviar: ",
+        imgError: "No s'ha pogut llegir la imatge.",
+        imgInvalid: 'La imatge no és vàlida.',
+        phParent: 'Nom i cognoms'
+      },
+      es: {
+        title: 'Ficha federativa 2027',
+        sub: 'Rellena los datos y sube las dos caras del DNI de la patinadora/patinador. Cuando envíes el formulario, recibiremos el PDF ya formateado automáticamente.',
+        section1: 'Datos de la patinadora / patinador',
+        skater: 'Nombre completo de la patinadora/patinador',
+        parent: 'Nombre del padre/madre/tutor',
+        phone: 'Teléfono de contacto',
+        email: 'Correo electrónico',
+        section2: 'DNI de la patinadora/patinador (las dos caras)',
+        hint: 'Haz la foto con buena luz, sin sombras y con el DNI entero dentro del marco.',
+        front: 'Anverso (delante)',
+        back: 'Reverso (detrás)',
+        noImage: 'Ninguna imagen seleccionada',
+        submit: 'Enviar ficha',
+        clear: 'Limpiar',
+        privTitle: 'Privacidad:',
+        priv: 'los datos se envían de forma segura al registro del club y se utilizan únicamente para tramitar la ficha federativa. No hace falta iniciar sesión.',
+        missing: 'Faltan campos: ',
+        invalidEmail: 'El correo electrónico no parece válido.',
+        processing: 'Procesando imagen...',
+        sending: 'Enviando la ficha y generando el PDF... (puede tardar unos segundos)',
+        sent: 'Ficha enviada correctamente. El PDF se ha generado: ',
+        sendError: 'Ha habido un error al enviar la ficha.',
+        connError: 'No se ha podido enviar: ',
+        imgError: 'No se ha podido leer la imagen.',
+        imgInvalid: 'La imagen no es válida.',
+        phParent: 'Nombre y apellidos'
+      }
+    };
+
+    function t(key) { return (I18N[LANG] && I18N[LANG][key]) || I18N.va[key] || key; }
+    function el(id) { return document.getElementById(id); }
+
+    var frontData = null;
+    var backData = null;
+    var submitting = false;
+
+    var form = el('fitxaForm');
+    var statusEl = el('status');
+    var submitBtn = el('submitBtn');
+
+    function setStatus(msg, kind, loading) {
+      statusEl.className = 'status ' + (kind || '');
+      statusEl.innerHTML = loading ? '<span class="spinner"></span>' + escapeHtml(msg) : escapeHtml(msg);
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function applyLang(lang) {
+      LANG = lang;
+      document.documentElement.lang = (lang === 'es') ? 'es' : 'ca';
+      el('btnVa').className = lang === 'va' ? 'active' : '';
+      el('btnEs').className = lang === 'es' ? 'active' : '';
+      el('t_title').textContent = t('title');
+      el('t_sub').textContent = t('sub');
+      el('t_section1').textContent = t('section1');
+      el('t_skater').textContent = t('skater');
+      el('t_parent').textContent = t('parent');
+      el('t_phone').textContent = t('phone');
+      el('t_email').textContent = t('email');
+      el('t_section2').textContent = t('section2');
+      el('t_hint').textContent = t('hint');
+      el('t_front').textContent = t('front');
+      el('t_back').textContent = t('back');
+      el('submitBtn').textContent = t('submit');
+      el('resetBtn').textContent = t('clear');
+      el('t_priv_title').textContent = t('privTitle');
+      el('t_priv').textContent = t('priv');
+      el('parentName').placeholder = t('phParent');
+      if (!frontData) el('previewFront').textContent = t('noImage');
+      if (!backData) el('previewBack').textContent = t('noImage');
+      document.title = t('title') + ' - CPA Alginet';
+    }
+
+    el('btnVa').addEventListener('click', function() { applyLang('va'); });
+    el('btnEs').addEventListener('click', function() { applyLang('es'); });
+
+    function readImageFile(file) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function() { reject(new Error(t('imgError'))); };
+        reader.onload = function(e) {
+          var img = new Image();
+          img.onerror = function() { reject(new Error(t('imgInvalid'))); };
+          img.onload = function() {
+            var maxDim = 1600;
+            var w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              var scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({ dataUrl: dataUrl, width: w, height: h });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showPreview(container, dataUrl) {
+      container.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = dataUrl;
+      img.alt = 'DNI';
+      container.appendChild(img);
+    }
+
+    function wireUpload(inputId, previewId, which) {
+      el(inputId).addEventListener('change', async function(e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) {
+          if (which === 'front') frontData = null; else backData = null;
+          el(previewId).textContent = t('noImage');
+          return;
+        }
+        try {
+          setStatus(t('processing'), '', false);
+          var data = await readImageFile(file);
+          if (which === 'front') frontData = data; else backData = data;
+          showPreview(el(previewId), data.dataUrl);
+          setStatus('', '');
+        } catch (err) {
+          if (which === 'front') frontData = null; else backData = null;
+          el(previewId).textContent = t('imgInvalid');
+          setStatus(err.message || t('imgInvalid'), 'error');
+        }
+      });
+    }
+
+    wireUpload('dniFront', 'previewFront', 'front');
+    wireUpload('dniBack', 'previewBack', 'back');
+
+    function validate() {
+      var skater = el('skaterName').value.trim();
+      var parent = el('parentName').value.trim();
+      var phone = el('phone').value.trim();
+      var email = el('email').value.trim();
+      var missing = [];
+      if (!skater) missing.push(t('skater'));
+      if (!parent) missing.push(t('parent'));
+      if (!phone) missing.push(t('phone'));
+      if (!email) missing.push(t('email'));
+      if (!frontData) missing.push(t('front'));
+      if (!backData) missing.push(t('back'));
+      if (missing.length) return { error: t('missing') + missing.join(', ') + '.' };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: t('invalidEmail') };
+      return {
+        ok: true,
+        payload: {
+          skaterName: skater,
+          parentName: parent,
+          phone: phone,
+          email: email,
+          frontDataUrl: frontData.dataUrl,
+          backDataUrl: backData.dataUrl
+        }
+      };
+    }
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (submitting) return;
+      var v = validate();
+      if (v.error) { setStatus(v.error, 'error'); return; }
+
+      submitting = true;
+      submitBtn.disabled = true;
+      setStatus(t('sending'), '', true);
+
+      try {
+        var resp = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          // text/plain evita preflight CORS; el servidor parseja JSON igualment
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(v.payload)
+        });
+        var text = await resp.text();
+        var res;
+        try { res = JSON.parse(text); } catch(parseErr) { res = { ok: false, message: t('sendError') }; }
+
+        submitting = false;
+        submitBtn.disabled = false;
+        if (res && res.ok) {
+          setStatus(t('sent') + (res.fileName || ''), 'ok');
+          form.reset();
+          frontData = null; backData = null;
+          el('previewFront').textContent = t('noImage');
+          el('previewBack').textContent = t('noImage');
+        } else {
+          setStatus((res && res.message) || t('sendError'), 'error');
+        }
+      } catch (err) {
+        submitting = false;
+        submitBtn.disabled = false;
+        var msg = (err && err.message) ? err.message : String(err);
+        setStatus(t('connError') + msg, 'error');
+      }
+    });
+
+    el('resetBtn').addEventListener('click', function() {
+      if (submitting) return;
+      form.reset();
+      frontData = null; backData = null;
+      el('previewFront').textContent = t('noImage');
+      el('previewBack').textContent = t('noImage');
+      setStatus('', '');
+    });
+
+    // Init
+    applyLang('va');
+  </script>
+</body>
+</html>
