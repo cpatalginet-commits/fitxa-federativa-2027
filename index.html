@@ -154,6 +154,37 @@
       vertical-align: -3px; margin-right: 8px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,.45);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; padding: 28px 24px; max-width: 420px; width: 100%;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.2);
+    }
+    .modal .spinner-lg {
+      width: 56px; height: 56px; border: 5px solid #dbe7ea; border-top-color: #0f766e;
+      border-radius: 50%; margin: 0 auto 16px; animation: spin 0.9s linear infinite;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 22px; color: #134e4a; }
+    .modal p { margin: 0; color: #475569; font-size: 15px; line-height: 1.5; }
+    .ok-icon {
+      width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: #16a34a;
+      display: none; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 14px;
+      font-weight: 700;
+    }
+    .err-icon {
+      width: 64px; height: 64px; border-radius: 50%; background: #fee2e2; color: #dc2626;
+      display: none; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 14px;
+      font-weight: 700;
+    }
+    .modal .btn-close {
+      margin-top: 18px; background: #0f766e; color: #fff; border: 0; padding: 12px 22px;
+      border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; display: none;
+    }
+    .modal .btn-close.err { background: #b91c1c; }
     @media (max-width: 700px) {
       .row, .uploads { grid-template-columns: 1fr; }
       h1 { font-size: 24px; }
@@ -225,6 +256,17 @@
     </div>
   </div>
 
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="spinner-lg" id="modalSpinner"></div>
+      <div class="ok-icon" id="modalOk">✓</div>
+      <div class="err-icon" id="modalErr">!</div>
+      <h3 id="modalTitle">Enviant...</h3>
+      <p id="modalMsg">Estem enviant la fitxa i generant el PDF.</p>
+      <button type="button" class="btn-close" id="modalClose">Tancar</button>
+    </div>
+  </div>
+
   <script>
     // URL del Web App d'Apps Script (desplegat com "Qualsevol persona", executa com a "Jo")
     var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyC41R5B36S0xMrqZzR6VtOEE6velqQS9DlxVkbzBByKD0kV3CrvOyt8hcT3uEDQd403A/exec";
@@ -252,10 +294,15 @@
         invalidEmail: 'El correu electrònic no sembla vàlid.',
         processing: 'Processant imatge...',
         sending: 'Enviant la fitxa i generant el PDF... (pot tardar uns segons)',
+        sendingTitle: 'Enviant la fitxa...',
+        sendingMsg: 'Estem pujant les dades i generant el PDF. No tanques aquesta pagina.',
         sent: "Fitxa enviada correctament. El PDF s'ha generat: ",
+        sentTitle: 'Fitxa enviada correctament!',
+        sentMsg: "Hem rebut les dades i el PDF s'ha guardat. Ja pots tancar aquesta finestra.",
         sendError: 'Hi ha hagut un error en enviar la fitxa.',
+        errTitle: "Error en l'enviament",
         connError: "No s'ha pogut enviar: ",
-        imgError: "No s'ha pogut llegir la imatge.",
+        close: 'Tancar',        imgError: "No s'ha pogut llegir la imatge.",
         imgInvalid: 'La imatge no és vàlida.',
         phParent: 'Nom i cognoms'
       },
@@ -280,10 +327,15 @@
         invalidEmail: 'El correo electrónico no parece válido.',
         processing: 'Procesando imagen...',
         sending: 'Enviando la ficha y generando el PDF... (puede tardar unos segundos)',
+        sendingTitle: 'Enviando la ficha...',
+        sendingMsg: 'Estamos subiendo los datos y generando el PDF. No cierres esta pagina.',
         sent: 'Ficha enviada correctamente. El PDF se ha generado: ',
+        sentTitle: 'Ficha enviada correctamente!',
+        sentMsg: 'Hemos recibido los datos y el PDF se ha guardado. Ya puedes cerrar esta ventana.',
         sendError: 'Ha habido un error al enviar la ficha.',
+        errTitle: 'Error en el envio',
         connError: 'No se ha podido enviar: ',
-        imgError: 'No se ha podido leer la imagen.',
+        close: 'Cerrar',        imgError: 'No se ha podido leer la imagen.',
         imgInvalid: 'La imagen no es válida.',
         phParent: 'Nombre y apellidos'
       }
@@ -308,6 +360,29 @@
       return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
+    function showModal(mode, title, msg) {
+      var overlay = el('overlay');
+      var spinner = el('modalSpinner');
+      var ok = el('modalOk');
+      var err = el('modalErr');
+      var btn = el('modalClose');
+      spinner.style.display = mode === 'loading' ? 'block' : 'none';
+      ok.style.display = mode === 'ok' ? 'flex' : 'none';
+      err.style.display = mode === 'error' ? 'flex' : 'none';
+      btn.style.display = mode === 'loading' ? 'none' : 'inline-block';
+      btn.className = 'btn-close' + (mode === 'error' ? ' err' : '');
+      btn.textContent = t('close');
+      el('modalTitle').textContent = title;
+      el('modalMsg').textContent = msg;
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+    function hideModal() {
+      var overlay = el('overlay');
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('modalClose').addEventListener('click', hideModal);
     function applyLang(lang) {
       LANG = lang;
       document.documentElement.lang = (lang === 'es') ? 'es' : 'ca';
@@ -432,11 +507,12 @@
       e.preventDefault();
       if (submitting) return;
       var v = validate();
-      if (v.error) { setStatus(v.error, 'error'); return; }
+      if (v.error) { setStatus(v.error, 'error'); showModal('error', t('errTitle'), v.error); return; }
 
       submitting = true;
       submitBtn.disabled = true;
       setStatus(t('sending'), '', true);
+      showModal('loading', t('sendingTitle'), t('sendingMsg'));
 
       try {
         var resp = await fetch(SCRIPT_URL, {
@@ -453,21 +529,24 @@
         submitBtn.disabled = false;
         if (res && res.ok) {
           setStatus(t('sent') + (res.fileName || ''), 'ok');
+          showModal('ok', t('sentTitle'), t('sentMsg'));
           form.reset();
           frontData = null; backData = null;
           el('previewFront').textContent = t('noImage');
           el('previewBack').textContent = t('noImage');
         } else {
-          setStatus((res && res.message) || t('sendError'), 'error');
+          var errMsg = (res && res.message) || t('sendError');
+          setStatus(errMsg, 'error');
+          showModal('error', t('errTitle'), errMsg);
         }
       } catch (err) {
         submitting = false;
         submitBtn.disabled = false;
         var msg = (err && err.message) ? err.message : String(err);
         setStatus(t('connError') + msg, 'error');
+        showModal('error', t('errTitle'), t('connError') + msg);
       }
     });
-
     el('resetBtn').addEventListener('click', function() {
       if (submitting) return;
       form.reset();
